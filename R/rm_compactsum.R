@@ -1384,7 +1384,7 @@ categ_xvar_helper <- function(xvar_level, data, xvar, grp, digits.cat = 0, perce
     subset_xvar_grp <- subset(data, group_var == grp_level & x_var == xvar_level)
     to_return[1, grp_level] <- paste0(grp_level, " (n=", nrow(subset_grp), ")")
     if (percentage == "row") {
-      to_return[2, grp_level] <- paste0(nrow(subset_xvar_grp), " (", ifelse((nrow(subset_grp) - missing_grp) == 0, 0, fmt_pct(nrow(subset_xvar_grp) / (nrow(subset_xvar) - missing_xvar), digits.cat)), r_brckt)
+      to_return[2, grp_level] <- paste0(nrow(subset_xvar_grp), " (", ifelse(nrow(subset_xvar) == 0, fmt_pct(0, digits.cat), fmt_pct(nrow(subset_xvar_grp) / nrow(subset_xvar), digits.cat)), r_brckt)
     }
     else {
       to_return[2, grp_level] <- paste0(nrow(subset_xvar_grp), " (", ifelse((nrow(subset_grp) - missing_grp) == 0, 0, fmt_pct(nrow(subset_xvar_grp) / (nrow(subset_grp) - missing_grp), digits.cat)), r_brckt)
