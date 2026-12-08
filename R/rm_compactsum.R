@@ -779,7 +779,7 @@ xvar_function.rm_two_level <- function(xvar, data, grp, covTitle = "", digits = 
     level_shown <- unique_levels[2]
   }
   else { # only one unique value in x_var
-    level_shown <- unique(x_var)[1]
+    level_shown <- unique(na.omit(x_var))[1]
     binary_column <- ifelse(x_var == level_shown, 1, 0)
   }
 
