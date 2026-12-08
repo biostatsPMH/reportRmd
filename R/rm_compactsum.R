@@ -1250,6 +1250,30 @@ lambda_toWilcoxR <- function(lambda,N){
   sqrt(lambda/N)
 }
 
+# Internal helper: wrap a bootstrap statistic so that a resample where it
+# cannot be computed (e.g. a group lost entirely) gives NA instead of an error.
+# boot::boot.ci() drops non-finite replicates.
+# @keywords internal
+# @noRd
+safe_stat <- function(stat_fun) {
+  function(data, indices) {
+    out <- tryCatch(as.numeric(stat_fun(data, indices)),
+                    error = function(e) NA_real_)
+    if (length(out) != 1 || !is.finite(out)) NA_real_ else out
+  }
+}
+
+# Internal helper: basic bootstrap CI bounds, or NA bounds if no interval
+# can be formed (e.g. too few usable replicates)
+# @keywords internal
+# @noRd
+basic_ci <- function(boot_out, CIwidth) {
+  ci <- tryCatch(boot::boot.ci(boot_out, conf = CIwidth, type = "basic"),
+                 error = function(e) NULL)
+  if (is.null(ci)) return(c(NA_real_, NA_real_))
+  ci$basic[4:5]
+}
+
 calc_CramerV <- function(chisq_test, CIwidth = 0.95) {
   cramer <- chi_toCramer(chisq_test)
   df_cont <- data.frame(chisq_test$observed)
@@ -1263,9 +1287,9 @@ calc_CramerV <- function(chisq_test, CIwidth = 0.95) {
 
     chi_toCramer(new_chi)
   }
-  b_cramer <- boot::boot(df,bs_cramer,R=1000)
-  b_ci <- boot::boot.ci(b_cramer,conf = CIwidth,type="basic")
-  output = c("cramer v"=cramer,lower=b_ci$basic[4],upper=b_ci$basic[5])
+  b_cramer <- boot::boot(df,safe_stat(bs_cramer),R=1000)
+  b_ci <- basic_ci(b_cramer, CIwidth)
+  output = c("cramer v"=cramer,lower=b_ci[1],upper=b_ci[2])
   return(output)
 }
 
@@ -1275,13 +1299,13 @@ calc_cohenD <- function(t_test, CIwidth = 0.95) {
 
   bs_cohen <- function(data,indices){
     dt <- data[indices,]
-    new_t <- tryCatch(t_test_rm(dt$xvar,dt$grp))
+    new_t <- t_test_rm(dt$xvar,dt$grp)
     t_toCohen(new_t)
   }
 
-  b_cohen <- boot::boot(df,bs_cohen,R=1000)
-  b_ci <- boot::boot.ci(b_cohen,conf = CIwidth,type="basic")
-  output = c("cohen d"=cohen,lower=b_ci$basic[4],upper=b_ci$basic[5])
+  b_cohen <- boot::boot(df,safe_stat(bs_cohen),R=1000)
+  b_ci <- basic_ci(b_cohen, CIwidth)
+  output = c("cohen d"=cohen,lower=b_ci[1],upper=b_ci[2])
   return(output)
 }
 
@@ -1294,9 +1318,9 @@ calc_WilcoxonR <- function(wilcox_test, CIwidth = 0.95) {
     new_wilcox <- wilcox_test_rm(dt$xvar, dt$grp)
     wilcox_effSize(new_wilcox)
   }
-  b_r <- boot::boot(df,bs_r,R=1000)
-  b_ci <- boot::boot.ci(b_r,conf = CIwidth,type="basic")
-  output = c("wilcoxon r"=r,lower=b_ci$basic[4],upper=b_ci$basic[5])
+  b_r <- boot::boot(df,safe_stat(bs_r),R=1000)
+  b_ci <- basic_ci(b_r, CIwidth)
+  output = c("wilcoxon r"=r,lower=b_ci[1],upper=b_ci[2])
   return(output)
 }
 
@@ -1310,9 +1334,9 @@ calc_epsilonSq <- function(kruskal_test, CIwidth = 0.95) {
 
     chi_toEpsilonSq(new_kruskal)
   }
-  b_epsilon <- boot::boot(df,bs_epsilon,R=1000)
-  b_ci <- boot::boot.ci(b_epsilon,conf = CIwidth,type="basic")
-  output = c("epsilon sq"=eps,lower=b_ci$basic[4],upper=b_ci$basic[5])
+  b_epsilon <- boot::boot(df,safe_stat(bs_epsilon),R=1000)
+  b_ci <- basic_ci(b_epsilon, CIwidth)
+  output = c("epsilon sq"=eps,lower=b_ci[1],upper=b_ci[2])
   return(output)
 }
 
@@ -1326,9 +1350,9 @@ calc_omegaSq <- function(anova_test, CIwidth = 0.95){
     new_summary <- summary(new_anova)
     anova_toOmegaSq(new_summary)
   }
-  b_omega <- boot::boot(anova_test$model,bs_omega,R=1000)
-  b_ci <- boot::boot.ci(b_omega,conf = CIwidth,type="basic")
-  output = c("omega squared"=omega,lower=b_ci$basic[4],upper=b_ci$basic[5])
+  b_omega <- boot::boot(anova_test$model,safe_stat(bs_omega),R=1000)
+  b_ci <- basic_ci(b_omega, CIwidth)
+  output = c("omega squared"=omega,lower=b_ci[1],upper=b_ci[2])
   return(output)
 }
 
