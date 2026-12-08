@@ -185,8 +185,11 @@ rm_compactsum <- function(data, xvars, grp, use_mean, caption = NULL, tableOnly 
   }
   argList <- as.list(match.call(expand.dots = TRUE)[-1])
   argsToPass <- intersect(names(formals(xvar_function)), names(argList))
-  argsToPass <- setdiff(argsToPass,"xvars")
-  args <- argList[argsToPass]
+  # grp and data are set below; xvars is handled by tidyselect
+  argsToPass <- setdiff(argsToPass, c("xvars", "grp", "data"))
+  # use evaluated values: unevaluated expressions from match.call() were later
+  # evaluated inside this function, so variables from the caller were not found
+  args <- mget(argsToPass)
   dt_msg <- FALSE
 
   if (!missing(grp) && length(grouping_var)>1) stop("Only one grouping variable is allowed")
