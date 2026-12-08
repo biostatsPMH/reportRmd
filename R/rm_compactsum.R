@@ -1131,6 +1131,11 @@ chi_test_rm <- function(x,...){
 }
 
 t_test_rm <- function(xvar,grp){
+  # drop missing values and any group level left empty, so n[1] and n[2]
+  # always refer to the two groups being compared
+  keep <- !is.na(xvar) & !is.na(grp)
+  xvar <- xvar[keep]
+  grp <- droplevels(factor(grp[keep]))
   t_test <- stats::t.test(xvar~grp)
   n <- unlist(lapply(levels(grp),function(g){
     length(na.omit(xvar[grp==g]))
@@ -1144,9 +1149,13 @@ t_test_rm <- function(xvar,grp){
 }
 
 wilcox_test_rm <- function(xvar,grp){
-  xg <- na.omit(cbind(xvar,grp))
-  x <- xg[xg[,2]==1,1]
-  y <- xg[xg[,2]==2,1]
+  # drop missing values and any group level left empty, then split by level
+  # (not by integer code, which pointed at an empty level when one existed)
+  keep <- !is.na(xvar) & !is.na(grp)
+  xvar <- xvar[keep]
+  grp <- droplevels(factor(grp[keep]))
+  x <- xvar[grp == levels(grp)[1]]
+  y <- xvar[grp == levels(grp)[2]]
   wilcox_test <- suppressWarnings(stats::wilcox.test(x,y))
   Ua <- wilcox_test$statistic
   Ub <- suppressWarnings(stats::wilcox.test(y,x)$statistic)
