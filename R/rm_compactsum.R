@@ -513,6 +513,13 @@ xvar_function.rm_binary <- function(xvar, data, grp, covTitle = "", digits = 1, 
     }
     no_na <- subset(data, !is.na(data[[xvar]]))
     no_na_tab <- table(no_na[[grp]])
+    # no tests or effect sizes if any group with data has a single observation
+    # (groups with no data are left out of the comparison)
+    if (any(no_na_tab == 1)) {
+      effSize <- FALSE
+      pvalue <- FALSE
+      show.tests <- FALSE
+    }
     df <- apply_cat_test(df, cont_table, x_var, pvalue, effSize, show.tests,
                          B = B, seed = seed)
   }
@@ -549,6 +556,13 @@ xvar_function.rm_mean <- function(xvar, data, grp, covTitle = "", digits = 1, di
     }
     no_na <- subset(data, !is.na(data[[xvar]]))
     no_na_tab <- table(no_na[[grp]])
+    # no tests or effect sizes if any group with data has a single observation
+    # (groups with no data are left out of the comparison)
+    if (any(no_na_tab == 1)) {
+      effSize <- FALSE
+      pvalue <- FALSE
+      show.tests <- FALSE
+    }
     if (pvalue | effSize | show.tests) {
       if (length(unique(no_na_data$group_var)) == 2) {
         t_test <- t_test_rm(x_var, group_var)
@@ -663,6 +677,13 @@ xvar_function.rm_median <- function(xvar, data, grp, covTitle = "", digits = 1, 
     }
     no_na <- subset(data, !is.na(data[[xvar]]))
     no_na_tab <- table(no_na[[grp]])
+    # no tests or effect sizes if any group with data has a single observation
+    # (groups with no data are left out of the comparison)
+    if (any(no_na_tab == 1)) {
+      effSize <- FALSE
+      pvalue <- FALSE
+      show.tests <- FALSE
+    }
     if (pvalue | effSize | show.tests) {
       if (length(unique(no_na_data$group_var)) == 2) {
         wilcox_test <- wilcox_test_rm(x_var, group_var)
@@ -759,6 +780,13 @@ xvar_function.rm_categorical <- function(xvar, data, grp, covTitle = "", digits 
     }
     no_na <- subset(data, !is.na(data[[xvar]]))
     no_na_tab <- table(no_na[[grp]])
+    # no tests or effect sizes if any group with data has a single observation
+    # (groups with no data are left out of the comparison)
+    if (any(no_na_tab == 1)) {
+      effSize <- FALSE
+      pvalue <- FALSE
+      show.tests <- FALSE
+    }
     df <- apply_cat_test(df, cont_table, x_var, pvalue, effSize, show.tests,
                          B = B, seed = seed)
   }
@@ -825,7 +853,9 @@ xvar_function.rm_two_level <- function(xvar, data, grp, covTitle = "", digits = 
     }
     no_na <- subset(data, !is.na(data[[xvar]]))
     no_na_tab <- table(no_na[[grp]])
-    if (any(no_na_tab < 2)) {
+    # no tests or effect sizes if any group with data has a single observation
+    # (groups with no data are left out of the comparison)
+    if (any(no_na_tab == 1)) {
       effSize <- FALSE
       pvalue <- FALSE
       show.tests <- FALSE
