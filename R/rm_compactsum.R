@@ -1208,7 +1208,10 @@ anova_toEpsilonSq <- function(anova_summary){
 
 chi_toCramer <- function(chisq_test){
   obs <- chisq_test$observed
-  V = sqrt(chisq_test$statistic/(sum(obs)*(min(dim(obs))-1)))
+  # Cramer's V uses the uncorrected statistic; chisq.test() applies Yates'
+  # correction to 2x2 tables by default
+  chi_stat <- suppressWarnings(stats::chisq.test(obs, correct = FALSE))$statistic
+  V = sqrt(chi_stat/(sum(obs)*(min(dim(obs))-1)))
   return(V)
 }
 
