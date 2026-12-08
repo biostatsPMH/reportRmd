@@ -1247,7 +1247,7 @@ calc_CramerV <- function(chisq_test, CIwidth = 0.95) {
 
   bs_cramer <- function(data,indices){
     dt <- data[indices,]
-    new_chi <- chi_test_rm(dt[[1]],df[[2]])
+    new_chi <- chi_test_rm(dt[[1]],dt[[2]])
 
     chi_toCramer(new_chi)
   }
