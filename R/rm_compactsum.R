@@ -449,7 +449,7 @@ xvar_function.rm_date <- function(xvar, data, grp, covTitle = "", digits = 1, di
     grp_columns <- lapply(levels(group_var), function(g) date_sum(x_var[group_var==g]))
     i = 1
     for (level in levels(group_var)) {
-      sub <- subset(data, group_var == level)
+      sub <- data[which(group_var == level), , drop = FALSE]
       title <- paste0(level, " (n=", nrow(sub), ")")
       df[, title] <- grp_columns[i]
       i = i+1
@@ -500,7 +500,7 @@ xvar_function.rm_binary <- function(xvar, data, grp, covTitle = "", digits = 1, 
     columns <- lapply(as.list(grp_levels), binary_xvar_helper, data = data, xvar = xvar, grp = grp, digits.cat = digits.cat, percentage = percentage)
     i = 1
     for (grp_level in grp_levels) {
-      sub <- subset(data, group_var == grp_level)
+      sub <- data[which(group_var == grp_level), , drop = FALSE]
       title <- paste0(grp_level, " (n=", nrow(sub), ")")
       df[1, title] <- columns[i]
       i = i + 1
@@ -537,7 +537,7 @@ xvar_function.rm_mean <- function(xvar, data, grp, covTitle = "", digits = 1, di
     grp_columns <- lapply(levels(group_var), mean_by_grp, data = data, xvar = xvar, grp = grp, digits = digits)
     i = 1
     for (level in levels(group_var)) {
-      sub <- subset(data, group_var == level)
+      sub <- data[which(group_var == level), , drop = FALSE]
       title <- paste0(level, " (n=", nrow(sub), ")")
       df[, title] <- grp_columns[i]
       i = i+1
@@ -638,7 +638,7 @@ xvar_function.rm_median <- function(xvar, data, grp, covTitle = "", digits = 1, 
       grp_range <- lapply(as.list(levels(group_var)), median_by_grp, data = data, xvar = xvar, grp = grp, iqr = FALSE, digits = digits, range_only = TRUE)
       i = 1
       for (level in levels(group_var)) {
-        sub <- subset(data, group_var == level)
+        sub <- data[which(group_var == level), , drop = FALSE]
         title <- paste0(level, " (n=", nrow(sub), ")")
         df[2, title] <- grp_mean[i]
         df[3, title] <- grp_med[i]
@@ -650,7 +650,7 @@ xvar_function.rm_median <- function(xvar, data, grp, covTitle = "", digits = 1, 
       grp_columns <- lapply(as.list(levels(group_var)), median_by_grp, data = data, xvar = xvar, grp = grp, iqr = iqr, digits = digits)
       i = 1
       for (level in levels(group_var)) {
-        sub <- subset(data, group_var == level)
+        sub <- data[which(group_var == level), , drop = FALSE]
         title <- paste0(level, " (n=", nrow(sub), ")")
         df[, title] <- grp_columns[i]
         i = i+1
@@ -732,7 +732,7 @@ xvar_function.rm_categorical <- function(xvar, data, grp, covTitle = "", digits 
   attr(df, "stat_sum") <- "counts (%)"
   i = 2
   for (xvar_level in levels(x_var)) {
-    xvar_subset <- subset(data, x_var == xvar_level)
+    xvar_subset <- data[which(x_var == xvar_level), , drop = FALSE]
     if (percentage == "row") {
       df[i, paste0("Full Sample (n=", nrow(data), ")")] <- as.character(nrow(xvar_subset))
     }
@@ -812,7 +812,7 @@ xvar_function.rm_two_level <- function(xvar, data, grp, covTitle = "", digits = 
     columns <- lapply(as.list(grp_levels), binary_xvar_helper, temp, xvar = xvar, grp = grp, digits.cat = digits.cat, percentage = percentage)
     i = 1
     for (grp_level in grp_levels) {
-      sub <- subset(temp, group_var == grp_level)
+      sub <- temp[which(group_var == grp_level), , drop = FALSE]
       title <- paste0(grp_level, " (n=", nrow(sub), ")")
       df[1, title] <- columns[i]
       i = i + 1
@@ -1373,7 +1373,7 @@ format_delta <- function(x,digits=2){
 mean_by_grp <- function(grp_level, data, xvar, grp, digits = 1) {
   x_var <- data[[xvar]]
   group_var <- data[[grp]]
-  subset_grp <- subset(data, group_var == grp_level)
+  subset_grp <- data[which(group_var == grp_level), , drop = FALSE]
   new_xvar <- subset_grp[[xvar]]
 
   if (all(is.na((subset_grp[[xvar]])))) {
@@ -1385,7 +1385,7 @@ mean_by_grp <- function(grp_level, data, xvar, grp, digits = 1) {
 median_by_grp <- function(grp_level, data, xvar, grp, iqr = FALSE, digits = 1, range_only = FALSE) {
   x_var <- data[[xvar]]
   group_var <- data[[grp]]
-  subset_grp <- subset(data, group_var == grp_level)
+  subset_grp <- data[which(group_var == grp_level), , drop = FALSE]
   new_xvar <- subset_grp[[xvar]]
   if (all(is.na((subset_grp[[xvar]])))) {
     return("NA")
@@ -1412,12 +1412,12 @@ categ_xvar_helper <- function(xvar_level, data, xvar, grp, digits.cat = 0, perce
   to_return <- matrix(nrow = 2, ncol = nlevels_grp + 1)
   colnames(to_return) <- c("Full Sample", levels(group_var))
 
-  subset_xvar <- subset(data, x_var == xvar_level)
+  subset_xvar <- data[which(x_var == xvar_level), , drop = FALSE]
   missing_xvar <- sum(is.na(x_var))
   for (grp_level in levels(group_var)) {
-    subset_grp <- subset(data, group_var == grp_level)
+    subset_grp <- data[which(group_var == grp_level), , drop = FALSE]
     missing_grp <- sum(is.na(subset_grp[[xvar]]))
-    subset_xvar_grp <- subset(data, group_var == grp_level & x_var == xvar_level)
+    subset_xvar_grp <- data[which(group_var == grp_level & x_var == xvar_level), , drop = FALSE]
     to_return[1, grp_level] <- paste0(grp_level, " (n=", nrow(subset_grp), ")")
     if (percentage == "row") {
       to_return[2, grp_level] <- paste0(nrow(subset_xvar_grp), " (", ifelse(nrow(subset_xvar) == 0, fmt_pct(0, digits.cat), fmt_pct(nrow(subset_xvar_grp) / nrow(subset_xvar), digits.cat)), r_brckt)
@@ -1443,7 +1443,7 @@ binary_xvar_helper <- function(grp_level, data, xvar, grp, digits.cat = 0, perce
   if (pct_symbol) r_brckt <- "%)" else r_brckt <- ")"
   x_var <- data[[xvar]]
   group_var <- data[[grp]]
-  subset_grp <- subset(data, group_var == grp_level)
+  subset_grp <- data[which(group_var == grp_level), , drop = FALSE]
   if (all(is.na((subset_grp[[xvar]])))) {
     return("NA")
   }
