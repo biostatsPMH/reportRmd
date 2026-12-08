@@ -13,8 +13,8 @@ fmt_pct <- function(fraction, digits.cat) {
 apply_cat_test <- function(df, cont_table, x_var, pvalue, effSize, show.tests,
                            B = 1000, seed = 1) {
   if (!(pvalue | effSize | show.tests)) return(df)
-  if (!any(chi_test_rm(cont_table)$expected < 5)) {
-    chisq_test <- chi_test_rm(cont_table)
+  chisq_test <- chi_test_rm(cont_table)
+  if (!any(chisq_test$expected < 5)) {
     df[1, "p-value"] <- chisq_test$p.value
     if (effSize) {
       output <- calc_CramerV(chisq_test)
@@ -304,7 +304,7 @@ rm_compactsum <- function(data, xvars, grp, use_mean, caption = NULL, tableOnly 
   if (tableOnly) {
     if (covTitle=="") args$covTitle <- "Covariate"  }
 
-  output_list <- NULL
+  output_list <- list()
 
   for (xvar in xvars) {
     class(xvar) <- c(class(xvar),assign_method(data,xvar,use_mean))
@@ -570,7 +570,6 @@ xvar_function.rm_mean <- function(xvar, data, grp, covTitle = "", digits = 1, di
       if (length(unique(no_na_data$group_var)) == 2) {
         t_test <- t_test_rm(x_var, group_var)
         df[, "p-value"] <- t_test$p.value
-        N <- nrow(data)
         if (effSize) {
           output <- calc_cohenD(t_test)
           df[, "Effect Size (95% CI)"] <- format_delta(output)
@@ -1074,7 +1073,6 @@ delta_u.rm_F <- function(htest,CIwidth) {
       uc <- c(uc[1],(uc[1]+uc[2])/2,uc[2])
     else uc <- c(uc[2],(uc[2]+uc[3])/2,uc[3])
     diff <- abs(stats::pf(Fstat,nu1,nu2,uc[2]) - llim)
-    lcdf <- stats::pf(Fstat,nu1,nu2,uc[2])
   }
   names(uc) <- NULL
   return(uc[2])
@@ -1098,8 +1096,7 @@ delta_u.rm_chi <- function(htest,CIwidth) {
     if(stats::pchisq(chival,df,uc[2])<llim)
       uc <- c(uc[1],(uc[1]+uc[2])/2,uc[2])
     else uc <- c(uc[2],(uc[2]+uc[3])/2,uc[3])
-    diff <- abs(pchisq(chival,df,uc[2]) - llim)
-    lcdf <- stats::pchisq(chival,df,uc[2])
+    diff <- abs(stats::pchisq(chival,df,uc[2]) - llim)
   }
   names(uc) <- NULL
   return(uc[2])
@@ -1121,7 +1118,6 @@ delta_u.rm_t <- function(htest,CIwidth) {
       uc <- c(uc[1],(uc[1]+uc[2])/2,uc[2])
     else uc <- c(uc[2],(uc[2]+uc[3])/2,uc[3])
     diff <- abs(stats::pt(tval,df,uc[2]) - llim)
-    lcdf <- stats::pt(tval,df,uc[2])
   }
   names(uc) <- NULL
   return(uc[2])
@@ -1229,13 +1225,6 @@ anova_toOmegaSq <- function(anova_summary){
   tbl <- anova_summary[[1]]
   num <- tbl[1,2]-tbl[1,1]*tbl[2,3]
   den <- tbl[1,2]+tbl[2,2]+tbl[2,3]
-  return(num/den)
-}
-
-anova_toEpsilonSq <- function(anova_summary){
-  tbl <- anova_summary[[1]]
-  num <- tbl[1,2]-tbl[1,1]*tbl[2,3]
-  den <- tbl[1,2]+tbl[2,2]
   return(num/den)
 }
 
