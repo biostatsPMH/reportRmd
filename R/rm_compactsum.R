@@ -329,9 +329,8 @@ rm_compactsum <- function(data, xvars, grp, use_mean, caption = NULL, tableOnly 
     }
   }
   to_indent <- which(result$Covariate != result$var & result$disp=="")
-  if (all(result$disp=="")) {
-     bold_cells <- cbind(which(result$Covariate == result$var ), rep(1, length(which(result$Covariate == result$var))))
-  } else   bold_cells <- cbind(which(result$Covariate == result$var & result$disp!="" ), rep(1, length(which(result$Covariate == result$var))))
+  bold_rows <- which(result$Covariate == result$var)
+  bold_cells <- cbind(bold_rows, rep(1, length(bold_rows)))
   result$var <- NULL
   lbl <- result[, 1]
   data_lbls <- data_lbls[!is.na(data_lbls[[2]]) & data_lbls[[2]] != data_lbls[[1]], ]
