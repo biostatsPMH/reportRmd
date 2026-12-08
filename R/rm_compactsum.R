@@ -353,7 +353,7 @@ rm_compactsum <- function(data, xvars, grp, use_mean, caption = NULL, tableOnly 
   else {
     names(result)[1] <- ""
   }
-  if (!full) {
+  if (!full && !missing(grp)) {
     result <- result[, -2]
   }
   attr(result, "description") <- generate_description(xvars, output_list)
