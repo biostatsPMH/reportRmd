@@ -464,8 +464,11 @@ xvar_function.rm_date <- function(xvar, data, grp, covTitle = "", digits = 1, di
   }
   df[1, "Missing"] <- sum(is.na(x_var))
   if (all.stats){
+    # same layout as rm_median with all.stats: name row, then an indented
+    # statistic row, with disp empty on both
     df$Covariate <- df$disp
-    df <- dplyr::bind_rows(data.frame(Covariate = xvar),df)
+    df$disp <- ""
+    df <- dplyr::bind_rows(data.frame(Covariate = xvar, disp = ""),df)
   }
   if (iqr) {
     attr(df, "stat_sum") <- "median (IQR)"
@@ -824,7 +827,7 @@ xvar_function.rm_two_level <- function(xvar, data, grp, covTitle = "", digits = 
   }
   df <- data.frame(Covariate = xvar)
   df[["ref"]] <-  paste(" -", level_shown)
-  df[["disp"]] <-  "n (%)"
+  df[["disp"]] <-  " n (%)"
   x_var <- temp[[xvar]]
   if (percentage == "row") {
     df[, paste0("Full Sample (n=", nrow(temp), ")")] <- as.character(sum(x_var, na.rm = TRUE))
