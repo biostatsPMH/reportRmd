@@ -787,71 +787,78 @@ test_that("rm_mvsum outputs lmer model with multiple random effects correctly", 
 #-------------------------------------------------------------------------------------
 # glmer (lme4) tests
 #-------------------------------------------------------------------------------------
+test_that("glmer binomial CIs are correct", {
+  skip_if_not_installed("lme4", minimum_version = "2.1-0")
 
-test_that("rm_mvsum outputs glmer binomial model with ORs correctly", {
-  data(cbpp, package = "lme4")
-  model <- lme4::glmer(
-    cbind(incidence, size - incidence) ~ period + (1 | herd),
-    data = cbpp,
-    family = binomial
-  )
-  output <- rm_mvsum(
-    model,
-    tableOnly = TRUE,
-    vif = FALSE,
-    whichp = "both",
-    showEvent = FALSE
-  )
-  covs <- c("period", "1", "2", "3", "4")
-  est <- c(
-    NA,
-    "Reference",
-    "0.37 (0.20, 0.68)",
-    "0.32 (0.17, 0.61)",
-    "0.21 (0.09, 0.48)"
-  )
-  names <- c("Covariate", "OR(95%CI)", "p-value", "N (obs|clusters)")
-  expect_equal(output[, 1], covs)
-  expect_equal(output[, 2], est)
-  expect_equal(names(output), names)
-})
+  test_that("rm_mvsum outputs glmer binomial model with ORs correctly", {
+    data(cbpp, package = "lme4")
+    model <- lme4::glmer(
+      cbind(incidence, size - incidence) ~ period + (1 | herd),
+      data = cbpp,
+      family = binomial
+    )
+    output <- rm_mvsum(
+      model,
+      tableOnly = TRUE,
+      vif = FALSE,
+      whichp = "both",
+      showEvent = FALSE
+    )
+    covs <- c("period", "1", "2", "3", "4")
+    est <- c(
+      NA,
+      "Reference",
+      "0.37 (0.20, 0.68)",
+      "0.32 (0.17, 0.61)",
+      "0.21 (0.09, 0.48)"
+    )
+    names <- c("Covariate", "OR(95%CI)", "p-value", "N (obs|clusters)")
+    expect_equal(output[, 1], covs)
+    expect_equal(output[, 2], est)
+    expect_equal(names(output), names)
+  })
 
-test_that("rm_mvsum outputs glmer poisson model with RRs correctly", {
-  data(dietox, package = "geepack")
-  dietox$Cu <- as.factor(dietox$Cu)
-  set.seed(42)
-  dietox$count <- rpois(nrow(dietox), lambda = exp(0.5 + 0.01 * dietox$Time))
-  model <- suppressWarnings(
-    lme4::glmer(count ~ Cu + Time + (1 | Pig), data = dietox, family = poisson)
-  )
-  output <- rm_mvsum(model, tableOnly = TRUE, vif = FALSE, whichp = "both")
-  covs <- c("Cu", "Cu000", "Cu035", "Cu175", "Time")
-  est <- c(
-    NA,
-    "Reference",
-    "0.97 (0.86, 1.10)",
-    "0.97 (0.86, 1.10)",
-    "1.01 (1.00, 1.03)"
-  )
-  names <- c("Covariate", "RR(95%CI)", "p-value", "N (obs|clusters)")
-  expect_equal(output[, 1], covs)
-  expect_equal(output[, 2], est)
-  expect_equal(names(output), names)
-})
+  test_that("rm_mvsum outputs glmer poisson model with RRs correctly", {
+    data(dietox, package = "geepack")
+    dietox$Cu <- as.factor(dietox$Cu)
+    set.seed(42)
+    dietox$count <- rpois(nrow(dietox), lambda = exp(0.5 + 0.01 * dietox$Time))
+    model <- suppressWarnings(
+      lme4::glmer(
+        count ~ Cu + Time + (1 | Pig),
+        data = dietox,
+        family = poisson
+      )
+    )
+    output <- rm_mvsum(model, tableOnly = TRUE, vif = FALSE, whichp = "both")
+    covs <- c("Cu", "Cu000", "Cu035", "Cu175", "Time")
+    est <- c(
+      NA,
+      "Reference",
+      "0.97 (0.86, 1.10)",
+      "0.97 (0.86, 1.10)",
+      "1.01 (1.00, 1.03)"
+    )
+    names <- c("Covariate", "RR(95%CI)", "p-value", "N (obs|clusters)")
+    expect_equal(output[, 1], covs)
+    expect_equal(output[, 2], est)
+    expect_equal(names(output), names)
+  })
 
-test_that("rm_mvsum outputs glmer.nb model with RRs correctly", {
-  set.seed(101)
-  dd <- data.frame(
-    y = rnbinom(100, mu = 4, size = 1),
-    x = rnorm(100),
-    g = factor(rep(1:10, each = 10))
-  )
-  model <- suppressWarnings(lme4::glmer.nb(y ~ x + (1 | g), data = dd))
-  output <- rm_mvsum(model, tableOnly = TRUE, vif = FALSE)
-  covs <- c("x")
-  est <- c("0.92 (0.71, 1.20)")
-  names <- c("Covariate", "RR(95%CI)", "p-value", "N (obs|clusters)")
-  expect_equal(output[, 1], covs)
-  expect_equal(output[, 2], est)
-  expect_equal(names(output), names)
+  test_that("rm_mvsum outputs glmer.nb model with RRs correctly", {
+    set.seed(101)
+    dd <- data.frame(
+      y = rnbinom(100, mu = 4, size = 1),
+      x = rnorm(100),
+      g = factor(rep(1:10, each = 10))
+    )
+    model <- suppressWarnings(lme4::glmer.nb(y ~ x + (1 | g), data = dd))
+    output <- rm_mvsum(model, tableOnly = TRUE, vif = FALSE)
+    covs <- c("x")
+    est <- c("0.92 (0.71, 1.20)")
+    names <- c("Covariate", "RR(95%CI)", "p-value", "N (obs|clusters)")
+    expect_equal(output[, 1], covs)
+    expect_equal(output[, 2], est)
+    expect_equal(names(output), names)
+  })
 })
