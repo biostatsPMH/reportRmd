@@ -1,3 +1,12 @@
+# reportRmd 0.1.4.1
+
+## Minor Improvements
+
+- limit tests to most recent versions of lme4
+- bug fix to the CI calculation of Cramer's V in rm_compactsum
+- bug fix to funny bolding in rm_compactsum
+- restore rounding of outTable()
+
 # reportRmd 0.1.4
 
 ## New features

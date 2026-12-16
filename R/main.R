@@ -2925,9 +2925,7 @@ outTable <- function(
   }
 
   # Round and format numeric columns
-  if (!missing(digits)) {
-    tab <- round_numeric_cols(tab, digits)
-  }
+  tab <- round_numeric_cols(tab, digits)
 
   # Determine output format
   out_fmt <- if (!is.null(format) && format %in% c('html', 'latex')) {
